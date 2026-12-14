@@ -1,0 +1,114 @@
+zerops:
+  - setup: app
+    build:
+      base: alpine/go@latest
+      buildCommands:
+        - go build -o main main.go
+      deployFiles:
+        - ./main
+    run:
+      base: alpine/nodejs@24
+      prepareCommands:
+        - echo "aaa"
+      healthCheck:
+        httpGet:
+          port: 8080
+          path: /status
+        failureTimeout: "10s"
+        disconnectTimeout: "30s"
+        recoveryTimeout: "30s"
+        execPeriod: "10s"
+        restart: service
+      ports:
+        - port: 8080
+          httpSupport: true
+      envVariables:
+        MYPORT: "8080"
+        MYPORTX1: "8081"
+        MYPORTX2: "8082"
+        MYPORTX4: "8083"
+        MYPORTX5: "8084"
+      start: ./main
+  - setup: appcontianer
+    build:
+      base: alpine/go@latest
+      buildCommands:
+        - go build -o main main.go
+      deployFiles:
+        - ./main
+    run:
+      base: alpine@latest
+      initCommands:
+        - "if [ -f /var/www/failrestart ]; then exit 1; fi"
+      healthCheck:
+        httpGet:
+          port: 8080
+          path: /status
+        failureTimeout: "10s"
+        disconnectTimeout: "30s"
+        recoveryTimeout: "30s"
+        execPeriod: "10s"
+        restart: container
+      ports:
+        - port: 8080
+          httpSupport: true
+      envVariables:
+        MYPORT: "8080"
+        MYPORTX1: "8081"
+        MYPORTX2: "8082"
+        MYPORTX4: "8083"
+        MYPORTX5: "8084"
+      start: ./main
+  - setup: php-base
+    build:
+      base: alpine/php@8.5
+      deployFiles:
+        - ./index.php
+    run:
+      base: alpine/php-apache@8.5
+  - setup: php-apache-a85
+    extends: php-base
+  - setup: php-apache-a84
+    extends: php-base
+    run:
+      base: alpine/php-apache@8.4
+  - setup: php-apache-a83
+    extends: php-base
+    run:
+      base: alpine/php-apache@8.3
+  - setup: php-apache-u85
+    extends: php-base
+    run:
+      base: ubuntu/php-apache@8.5
+  - setup: php-apache-u84
+    extends: php-base
+    run:
+      base: ubuntu/php-apache@8.4
+  - setup: php-apache-u83
+    extends: php-base
+    run:
+      base: ubuntu/php-apache@8.3
+  - setup: php-nginx-a85
+    extends: php-base
+    run:
+      base: alpine/php-nginx@8.5
+  - setup: php-nginx-a84
+    extends: php-base
+    run:
+      base: alpine/php-nginx@8.4
+  - setup: php-nginx-a83
+    extends: php-base
+    run:
+      base: alpine/php-nginx@8.3
+  - setup: php-nginx-u85
+    extends: php-base
+    run:
+      base: ubuntu/php-nginx@8.5
+  - setup: php-nginx-u84
+    extends: php-base
+    run:
+      base: ubuntu/php-nginx@8.4
+  - setup: php-nginx-u83
+    extends: php-base
+    run:
+      base: ubuntu/php-nginx@8.3
